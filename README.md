@@ -336,7 +336,7 @@ composer performance
 
 演示与性能脚本在 IPv6 未安装时跳过对应样本；已安装但损坏、查询异常或断言失败时返回非零退出码。性能测试先检查真实样本，并核对批量结果，避免将失败查询计入正常耗时。`composer test:cli` 需要允许 PHP 执行子进程，在临时目录测试这些退出码，禁用网络下载并在结束时清理测试文件。
 
-`tests/demo.php` 中的公网地址期望值来自当前 XDB 的真实查询结果；更新数据库文件后如输出变化，应同步更新测试期望值。特殊用途地址测试使用库内 IANA/RFC 地址段识别规则。
+`tests/demo.php` 查询当前安装的数据库，检查公网样本有结果，并逐项核对批量与单条查询。`tests/xdb_validation.php` 使用[官方固定样例](https://github.com/lionsoul2014/ip2region/tree/7f3a25447f20c92789493abb2bba8a42abd2becc/data/fixtures)验证三种缓存策略、IPv4/IPv6 混合查询、输出格式及未命中行为，另对随包 IPv4 库执行网段边界回归。`tests/fixtures/` 仅供测试。特殊用途地址测试使用库内 IANA/RFC 地址段识别规则。
 
 ## 🗂️ 项目结构
 
@@ -355,6 +355,7 @@ ip2region/
 │       ├── Searcher.php
 │       └── Util.php
 ├── tests/
+│   ├── fixtures/                   # 官方 IPv4/IPv6 固定测试样例
 │   ├── demo.php                    # 使用演示与真实数据断言
 │   ├── quick_performance_test.php  # 默认 file 策略性能测试
 │   ├── cli_validation.php          # CLI 退出码与可选 IPv6 回归

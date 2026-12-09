@@ -18,7 +18,7 @@
  * 6. 批量查询演示 - 批量处理多个IP地址
  *
  * 说明：
- * - 公网地址期望值来自当前 XDB 数据库的真实查询结果。
+ * - 展示当前数据库的公网查询结果，以逐条原始查询核对批量结果。
  * - 特殊用途地址期望值来自库内 IANA/RFC 特殊地址识别规则。
  * - 普通 IPv6 公网地址查询需要预先准备 ip2region_v6.xdb。
  * - 缺少 IPv6 数据库时跳过对应样本；结果不符或其他异常以退出码 1 结束。
@@ -36,56 +36,35 @@ try {
     $searcher = new Ip2Region("content");
     $failures = array();
 
-    $runSimpleCase = function ($ip, $expected, $allowMissingIpv6Db = false) use ($searcher, &$failures) {
-        try {
-            $actual = $searcher->simple($ip);
-        } catch (Throwable $e) {
-            if ($allowMissingIpv6Db && strpos($e->getMessage(), 'IPv6 查询需要下载') !== false) {
-                echo "  {$ip} => 跳过: 缺少 IPv6 数据库\n";
-                return;
-            }
-
-            $failures[] = sprintf('%s expected `%s`, got exception `%s`', $ip, $expected, $e->getMessage());
-            echo "  {$ip} => 异常: " . $e->getMessage() . "\n";
-            return;
+    $batchExpected = array();
+    $showPublicIp = function ($ip) use ($searcher, &$batchExpected) {
+        $formatted = $searcher->simple($ip);
+        $raw = $searcher->search($ip);
+        if ($formatted === null || $formatted === '' || $raw === '') {
+            throw new RuntimeException("{$ip} 公网查询结果为空");
         }
-
-        $status = $actual === $expected ? '通过' : '失败';
-        if ($actual !== $expected) {
-            $failures[] = sprintf('%s expected `%s`, got `%s`', $ip, $expected, $actual);
-        }
-
-        echo "  {$ip}\n";
-        echo "    期望: {$expected}\n";
-        echo "    实际: {$actual}\n";
-        echo "    状态: {$status}\n";
+        $batchExpected[$ip] = $raw;
+        echo "  {$ip} => {$formatted}\n";
     };
 
     echo "1. IPv4 查询演示:\n";
-    $ipv4Tests = [
-        "113.117.234.114" => '中国广东省中山市【电信】',
-        '61.142.118.231'  => '中国广东省中山市【电信】',
-        '202.96.134.133'  => '中国广东省深圳市【电信】',
-        '180.76.76.76'    => '中国北京市【百度】',
-        '114.114.114.114' => '中国江苏省南京市',
-        '223.5.5.5'       => '中国浙江省杭州市【阿里】'
-    ];
-
-    foreach ($ipv4Tests as $ip => $expected) {
-        $runSimpleCase($ip, $expected);
+    foreach (array('113.117.234.114', '61.142.118.231', '202.96.134.133', '180.76.76.76', '114.114.114.114', '223.5.5.5') as $ip) {
+        $showPublicIp($ip);
     }
 
     echo "\n2. IPv6 查询演示:\n";
-    $ipv6Tests = [
-        '2400:3200::1'         => array('中国浙江省杭州市【阿里】', true),
-        '2606:4700:4700::1111' => array('United KingdomEnglandLondon【Cloudflare, Inc.】', true),
-        '2400:da00::6666'      => array('中国北京市【百度】', true),
-        '::1'                  => array('回环地址', false)
-    ];
-
-    foreach ($ipv6Tests as $ip => $case) {
-        $runSimpleCase($ip, $case[0], $case[1]);
+    $dbInfo = $searcher->getDatabaseInfo();
+    if (!empty($dbInfo['v6_path'])) {
+        foreach (array('2400:3200::1', '2606:4700:4700::1111', '2400:da00::6666') as $ip) {
+            $showPublicIp($ip);
+        }
+    } else {
+        echo "  公网 IPv6 查询跳过: 缺少 IPv6 数据库\n";
     }
+    if ($searcher->simple('::1') !== '回环地址') {
+        throw new RuntimeException('::1 应识别为回环地址');
+    }
+    echo "  ::1 => 回环地址\n";
 
     echo "\n3. 详细信息查询:\n";
     $testIPs = array('61.142.118.231', '114.114.114.114', '2400:3200::1');
@@ -131,29 +110,13 @@ try {
     }
 
     echo "\n7. 批量查询演示:\n";
-    $batchExpected = array(
-        '113.117.234.114' => '中国|广东省|中山市|电信|CN',
-        '61.142.118.231'  => '中国|广东省|中山市|电信|CN',
-        '202.96.134.133'  => '中国|广东省|深圳市|电信|CN',
-        '180.76.76.76'    => '中国|北京市|北京市|百度|CN',
-        '114.114.114.114' => '中国|江苏省|南京市|0|CN',
-        '223.5.5.5'       => '中国|浙江省|杭州市|阿里|CN',
-        '::1'             => '',
-    );
-
-    if (!empty($dbInfo['v6_path'])) {
-        $batchExpected = array_merge($batchExpected, array(
-            '2400:3200::1'         => '中国|浙江省|杭州市|阿里|CN',
-            '2606:4700:4700::1111' => 'United Kingdom|England|London|Cloudflare, Inc.|GB',
-            '2400:da00::6666'      => '中国|北京市|北京市|百度|CN',
-        ));
-    }
+    $batchExpected['::1'] = empty($dbInfo['v6_path']) ? '' : $searcher->search('::1');
 
     $batchIPs = array_keys($batchExpected);
     $batchResults = $searcher->batchSearch($batchIPs);
 
     foreach ($batchExpected as $ip => $expected) {
-        $actual = isset($batchResults[$ip]) ? $batchResults[$ip] : '';
+        $actual = isset($batchResults[$ip]) ? $batchResults[$ip] : null;
         $status = $actual === $expected ? '通过' : '失败';
         if ($actual !== $expected) {
             $failures[] = sprintf('%s batch expected `%s`, got `%s`', $ip, $expected, $actual);
