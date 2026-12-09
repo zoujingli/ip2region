@@ -382,7 +382,7 @@ class Ip2Region
      * echo $result['region']; // 输出：中国|广东省|中山市|电信|CN
      *
      * $result = $searcher->memorySearch('8.8.8.8');
-     * echo $result['region']; // 输出：United States|California|0|Google LLC|US
+     * echo $result['region']; // 输出：United States|California|Mountain View|Google LLC|US
      * ```
      */
     public function memorySearch(string $ip): array
@@ -795,10 +795,10 @@ class Ip2Region
      * ```php
      * $searcher = new Ip2Region();
      * echo $searcher->simple('61.142.118.231'); // 输出：中国广东省中山市【电信】
-     * echo $searcher->simple('114.114.114.114'); // 输出：中国江苏省南京市
+     * echo $searcher->simple('114.114.114.114'); // 输出：中国江苏省南京市【南京新锋信息】
      * echo $searcher->simple('127.0.0.1'); // 输出：回环地址
      * echo $searcher->simple('192.168.1.1'); // 输出：私网地址
-     * echo $searcher->simple('8.8.8.8'); // 输出：United StatesCalifornia【Google LLC】
+     * echo $searcher->simple('8.8.8.8'); // 输出：United StatesCaliforniaMountain View【Google LLC】
      * ```
      */
     public function simple(string $ip): ?string
@@ -848,7 +848,7 @@ class Ip2Region
      * ```php
      * $searcher = new Ip2Region();
      * echo $searcher->search('61.142.118.231'); // 输出：中国|广东省|中山市|电信|CN
-     * echo $searcher->search('114.114.114.114'); // 输出：中国|江苏省|南京市|0|CN
+     * echo $searcher->search('114.114.114.114'); // 输出：中国|江苏省|南京市|南京新锋信息|CN
      * echo $searcher->search('0.0.0.0'); // 输出：""（空字符串）
      * ```
      */
@@ -875,7 +875,7 @@ class Ip2Region
      * echo $result['region']; // 输出：中国|广东省|中山市|电信|CN
      *
      * $result = $searcher->binarySearch('8.8.8.8');
-     * echo $result['region']; // 输出：United States|California|0|Google LLC|US
+     * echo $result['region']; // 输出：United States|California|Mountain View|Google LLC|US
      * ```
      */
     public function binarySearch(string $ip): array
@@ -904,7 +904,7 @@ class Ip2Region
      *
      * $ipv4Bytes = inet_pton('8.8.8.8'); // 4字节二进制
      * $result = $searcher->searchByBytes($ipv4Bytes);
-     * echo $result; // 输出：United States|California|0|Google LLC|US
+     * echo $result; // 输出：United States|California|Mountain View|Google LLC|US
      * ```
      */
     public function searchByBytes(string $ipBytes): string
@@ -947,7 +947,7 @@ class Ip2Region
      * echo $result['region']; // 输出：中国|广东省|中山市|电信|CN
      *
      * $result = $searcher->btreeSearch('8.8.8.8');
-     * echo $result['region']; // 输出：United States|California|0|Google LLC|US
+     * echo $result['region']; // 输出：United States|California|Mountain View|Google LLC|US
      * ```
      */
     public function btreeSearch(string $ip): array

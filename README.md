@@ -69,12 +69,12 @@ IPv4 数据库已随包发布。IPv6 数据库默认不内置，需要下载到 
 
 | 数据库 | 生成时间 | 官方提交 | 文件大小 |
 |--------|----------|----------|----------|
-| IPv4（内置） | 2026-10-14 10:11:07 | [1bf6cab](https://github.com/lionsoul2014/ip2region/commit/1bf6cabfb63c1a14af0971749c2120a3e5c77d72) | 11,122,642 字节 |
-| IPv6（按需下载） | 2026-08-14 13:38:41 | [85a4f87](https://github.com/lionsoul2014/ip2region/commit/85a4f87cb9d6f59f153b316d953f0ae43867adfc) | 37,277,813 字节 |
+| IPv4（内置） | 2026-11-24 14:15:17 | [f1781b7](https://github.com/lionsoul2014/ip2region/commit/f1781b7f9b7a17c96246433d83804404f0a22120) | 11,123,858 字节 |
+| IPv6（按需下载） | 2026-11-12 10:18:23 | [9a90586](https://github.com/lionsoul2014/ip2region/commit/9a905861a06429d0ba217dcdaa146b994c37f5f9) | 37,283,761 字节 |
 
 下载工具仍获取官方 `master` 分支的最新数据。下载目录的优先级高于包内默认目录；升级包后如已有旧的下载文件，请运行 `composer download` 同步更新 IPv4 和 IPv6，或运行 `composer download:v4` 只更新 IPv4。
 
-PHP 查询核心已对照官方 [binding/php](https://github.com/lionsoul2014/ip2region/tree/master/binding/php) 核实；本次参考其 2026-10-24 的测试错误处理更新，补齐本项目脚本的失败退出码。IPv4 更新包含社区反馈的地区和运营商修正；IPv6 数据基线未变。
+本次 IPv4 更新补全了 `8.8.8.8` 的城市和 `114.114.114.114` 的运营商。IPv6 更新包含中国大陆宽带网段的归属地修正。
 
 ### 📥 下载 IPv6 数据库
 
