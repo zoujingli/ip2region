@@ -69,12 +69,12 @@ IPv4 数据库已随包发布。IPv6 数据库默认不内置，需要下载到 
 
 | 数据库 | 生成时间 | 官方提交 | 文件大小 |
 |--------|----------|----------|----------|
-| IPv4（内置） | 2026-12-17 17:35:48 | [5d332dc](https://github.com/lionsoul2014/ip2region/commit/5d332dc7febf9800358ad8e3490903fdd573cc11) | 11,123,930 字节 |
+| IPv4（内置） | 2026-12-22 22:44:35 | [9550007](https://github.com/lionsoul2014/ip2region/commit/9550007bea1b32b0ac95a8c56bd763d67fc4e39d) | 11,124,956 字节 |
 | IPv6（按需下载） | 2026-12-17 17:31:53 | [5d332dc](https://github.com/lionsoul2014/ip2region/commit/5d332dc7febf9800358ad8e3490903fdd573cc11) | 37,283,723 字节 |
 
 下载工具仍获取官方 `master` 分支的最新数据。下载目录的优先级高于包内默认目录；升级包后如已有旧的下载文件，请运行 `composer download` 同步更新 IPv4 和 IPv6，或运行 `composer download:v4` 只更新 IPv4。
 
-本次更新将 `89.117.233.0/24` 的归属地修正为土耳其伊斯坦布尔，运营商为 PacketHub Turkey。IPv6 地址段 `240e:388:7900::` 至 `240e:397:8ff:ffff:ffff:ffff:ffff:ffff` 的归属地由北京电信修正为上海电信。
+本次更新合入官方 Panstar Cloud geofeed，修正 33 个 IPv4 网段的归属地与运营商；IPv6 数据未变更。
 
 ### 📥 下载 IPv6 数据库
 
